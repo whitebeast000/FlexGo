@@ -152,6 +152,6 @@ export function FlexibilityArt() {
 
 const styles = StyleSheet.create({
   legs: { position: 'absolute', bottom: 4, left: '50%', marginLeft: -60, width: 120, height: 22 },
-  // hips sit 26px above the bottom: box centre = bottom + (-34) + 60
+
   upper: { position: 'absolute', bottom: -34, left: '50%', marginLeft: -60, width: 120, height: 120 },
 })

@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import {
   StatusBar,
   StyleSheet,
@@ -31,7 +33,8 @@ const COLORS = {
 };
 
 const Background = () => {
-  const { width: w, height: h } = useWindowDimensions();
+
+    const { width: w, height: h } = useWindowDimensions();
 
   return (
     <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
@@ -96,9 +99,12 @@ const DumbbellIcon = () => (
 export default function SplashScreen({ navigation }: any) {
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      navigation.replace('FitnessGoal');
+    // inside the useEffect timer:
+    const timer = setTimeout(async () => {
+      const done = await AsyncStorage.getItem('onboarded');
+      navigation.replace(done ? 'Main' : 'FitnessGoal');
     }, 2500);
+
 
     return () => clearTimeout(timer);
   }, [navigation]);
@@ -107,7 +113,7 @@ export default function SplashScreen({ navigation }: any) {
   
   return (
     <View style={styles.container}>
-      <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
+      <StatusBar   barStyle="light-content" />
       <Background />
 
       <View style={styles.content}>
@@ -115,7 +121,7 @@ export default function SplashScreen({ navigation }: any) {
           <DumbbellIcon />
         </View>
 
-        <Text style={styles.title}>[FlexGo]</Text>
+        <Text style={styles.title}>FlexGo</Text>
         <Text style={styles.tagline}>Train smart. Track everything.</Text>
       </View>
     </View>

@@ -6,7 +6,7 @@ import { Formik } from 'formik'
 export default function Registration() {
   return (
     <View style={styles.container}>
-         <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
+         <StatusBar barStyle="light-content" />
     
             <Background />
         <View>
@@ -53,7 +53,7 @@ export default function Registration() {
 
                         <TouchableOpacity
                         style={styles.loginBtn}
-                        onPress={handleSubmit}
+                        onPress={() => handleSubmit()}
                         >
                             <Text style={styles.loginBtnText}>Sign up</Text>
                         </TouchableOpacity>

@@ -1,53 +1,54 @@
-import { StyleSheet, Text, Pressable, StatusBar, View } from 'react-native'
-import React from 'react'
+import { StyleSheet, Text, Pressable, StatusBar, View, TouchableOpacity } from 'react-native'
+import React, { useState } from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import Background from './background'
 
+const GOALS = [
+    { id: 'lose-weight', name: 'Lose weight', desc: 'Burn fat with cardio-led plans' },
+    { id: 'build-muscle', name: 'Build muscle', desc: 'Progressive strength training' },
+    { id: 'stay-active', name: 'Stay active', desc: 'Keep a steady daily routine' },
+    { id: 'flexibility', name: 'Improve flexibility', desc: 'Mobility and stretching' },
+]
 
 export default function FitnessGoal({ navigation }: any) {
+    const [selected, setSelected] = useState<string | null>(null)
+
+    const onContinue = async () => {
+        if (!selected) return
+        await AsyncStorage.setItem('goal', selected)
+        navigation.navigate('AboutYou')
+    }
+
     return (
         <View style={styles.container}>
-            <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
-
+            <StatusBar barStyle="light-content" />
             <Background />
             <View>
                 <Text style={styles.heading}>Your fitness goal</Text>
                 <Text style={styles.subHeading}>Choose one to start. You can change it later.</Text>
             </View>
 
-
             <View style={styles.fitnessGoalContainer}>
-
-                <Pressable style={[styles.glass, styles.pressableContainer]} >
-                    <Text style={styles.fitnessGoalName}>Lose weight</Text>
-                    <Text style={styles.fitnessGoalDescription}>Burn fat with cardio-led plans</Text>
-                </Pressable>
-
-                <Pressable style={[styles.glass, styles.pressableContainer]} >
-                    <Text style={styles.fitnessGoalName}>Build muscle</Text>
-                    <Text style={styles.fitnessGoalDescription}>Progressive strength training</Text>
-                </Pressable>
-
-                <Pressable
-                    style={[styles.glass, styles.pressableContainer]}
-                    onPress={() => navigation.navigate('Workout')}
-                    >
-                    <Text style={styles.fitnessGoalName}>Stay active</Text>
-                    <Text style={styles.fitnessGoalDescription}>
-                        Keep a steady daily routine
-                    </Text>
-                </Pressable>    
-
-                <Pressable style={[styles.glass, styles.pressableContainer]} >
-                    <Text style={styles.fitnessGoalName}>Improve flexibility</Text>
-                    <Text style={styles.fitnessGoalDescription}>Mobility and stretching</Text>
-                </Pressable>
-
+                {GOALS.map(g => (
+                    <Pressable
+                        key={g.id}
+                        style={[styles.glass, styles.pressableContainer, selected === g.id && styles.selectedCard]}
+                        onPress={() => setSelected(g.id)}>
+                        <Text style={styles.fitnessGoalName}>{g.name}</Text>
+                        <Text style={styles.fitnessGoalDescription}>{g.desc}</Text>
+                    </Pressable>
+                ))}
             </View>
 
+            <TouchableOpacity
+                style={[styles.continueBtn, !selected && { opacity: 0.4 }]}
+                disabled={!selected}
+                onPress={onContinue}>
+                <Text style={styles.continueText}>Continue</Text>
+            </TouchableOpacity>
         </View>
     )
 }
-
 
 const styles = StyleSheet.create({
 
@@ -96,5 +97,21 @@ const styles = StyleSheet.create({
     {
         flex: 1,
         gap: 12,
-    }
+    },
+        selectedCard: {
+        borderColor: '#2DD4BF',
+        backgroundColor: 'rgba(45,212,191,0.15)',
+    },
+    continueBtn: {
+        backgroundColor: 'white',
+        borderRadius: 15,
+        paddingVertical: 15,
+    },
+    continueText: {
+        textAlign: 'center',
+        fontSize: 16,
+        fontWeight: '500',
+    },
+
+
 })

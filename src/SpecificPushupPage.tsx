@@ -2,7 +2,7 @@ import { StyleSheet, Text,FlatList ,StatusBar, View, TouchableOpacity } from 're
 import React from 'react'
 import Background from './background'
 
-export default function SpecificPushupPage() {
+export default function SpecificPushupPage({navigation}: any) {
   
   const data = [
     {id: '1', name:'Handes under shoulders, body in a straight line.'},
@@ -12,7 +12,7 @@ export default function SpecificPushupPage() {
 ]
     return (
     <View style={styles.mainContainer}>
-         <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
+         <StatusBar barStyle="light-content" />
     
             <Background/>   
         <View style={styles.innerContainer}>
@@ -63,7 +63,17 @@ export default function SpecificPushupPage() {
                 </View>
         </View>
 
-        <TouchableOpacity style={styles.startWorkoutButton}>
+        <TouchableOpacity 
+        style={styles.startWorkoutButton} 
+          onPress={() =>
+                navigation.navigate('WorkoutTracking', {
+                name: 'Standard Push-up',
+                sets: 3,
+                reps: 12,
+                rest: 60,
+                })
+            }
+        >
             <Text style={styles.startWorkoutButtonText}>Start workout</Text>
         </TouchableOpacity>
     </View>

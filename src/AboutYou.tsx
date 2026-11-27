@@ -1,162 +1,106 @@
-import { StyleSheet, Text, View, StatusBar, TextInput, TouchableOpacity } from 'react-native'
+import { StyleSheet, Text, View, StatusBar, TextInput, TouchableOpacity, ScrollView } from 'react-native'
 import React from 'react'
-import Background from './background'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Formik } from 'formik'
+import Background from './background'
+import BackButton from './BackButton'
+import { checkProfile } from './profileLimits'
 
+const FIELDS: [string, string, any, string, number][] = [
+  ['name', 'Name', 'default', 'Your Name', 30],
+  ['age', 'Age', 'number-pad', '18', 3],
+  ['weight', 'Weight (kg)', 'decimal-pad', '60', 3],
+  ['height', 'Height (cm)', 'number-pad', '170', 3],
+]
 
-export default function AboutYou() {
+export default function AboutYou({ navigation }: any) {
   return (
-     <View style={styles.container}>
-         <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
-    
-            <Background />
-        <View>
-            
-            <Text style={styles.heading} > About You</Text>
-            <Text style={styles.subHeading} > Used to estimate calories. You can edit it later.</Text>
+    <View style={styles.container}>
+      <StatusBar  barStyle="light-content" />
+      <Background />
+      <BackButton navigation={navigation} />
 
-        </View>
+      <Text style={styles.heading}>About You</Text>
+      <Text style={styles.subHeading}>Used to estimate calories. You can edit it later.</Text>
 
-        <View >
-        
-                  <Formik 
-            initialValues={{name: '', age:'', weight:'', height:''}} 
-            onSubmit= {(values) => console.log(values)}
-        >
-                {({ handleChange, handleSubmit, values}) =>(
-                    <View style={styles.AboutContainer}>
-                        <View style={styles.glass}>
-                        <Text style={[ styles.subHeading,styles.inputLabel]}>Name </Text>
-                        <TextInput 
-                        style={styles.inputText}
-                        placeholder="Moiz"
+      <Formik
+        initialValues={{ name: '', age: '', weight: '', height: '' }}
+        validate={checkProfile}
+        onSubmit={async values => {
+          await AsyncStorage.setItem(
+            'profile',
+            JSON.stringify({ name: values.name.trim(), age: values.age, weight: values.weight, height: values.height }),
+          )
+          await AsyncStorage.setItem('onboarded', 'true')
+          navigation.replace('Main')
+        }}>
+        {({ handleChange, handleBlur, handleSubmit, values, errors, touched, submitCount }) => (
+          <View style={{ flex: 1 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <View style={styles.glass}>
+                {FIELDS.map(([key, label, kb, ph, max]) => {
+                  const err = (errors as any)[key]
+                  const show = err && (submitCount > 0 || (touched as any)[key])
+                  return (
+                    <View key={key}>
+                      <Text style={[styles.subHeading, styles.inputLabel]}>{label}</Text>
+                      <TextInput
+                        style={[styles.inputText, show && styles.inputError]}
+                        placeholder={ph}
                         placeholderTextColor="#9DB2B8"
-                        value = {values.name}
-                        onChangeText = {handleChange('name')}
-                        />
-                        
-                        <Text style={[styles.subHeading,styles.inputLabel]}>Age </Text>
-                        <TextInput 
-                        style={styles.inputText}
-                        placeholder="18"
-                        keyboardType='number-pad'
-                        placeholderTextColor="#9DB2B8"
-                        value = {values.age}
-                        onChangeText = {handleChange('age')}
-                        />
-                        
-                        <Text style={[styles.subHeading,styles.inputLabel]}>Weight(kg) </Text>
-                        <TextInput 
-                        style={styles.inputText}
-                        placeholder="40.5"
-                        keyboardType='decimal-pad'
-                        placeholderTextColor="#9DB2B8"
-                        value = {values.weight}
-                        onChangeText = {handleChange('weight')}
-                        />
-                        
-                        <Text style={[styles.subHeading,styles.inputLabel]}>Height(cm) </Text>
-                        <TextInput 
-                        style={styles.inputText}
-                        placeholder="156"
-                        keyboardType='number-pad'
-
-                        placeholderTextColor="#9DB2B8"
-                        value = {values.height}
-                        onChangeText = {handleChange('height')}
-                        />
-
-                        </View>
-
-                        <View>
-                               <TouchableOpacity
-                        style={styles.AboutSubmitBtn}
-                        onPress={handleSubmit}
-                        >
-                            <Text style={styles.AboutSubmitText}>Continue</Text>
-                        </TouchableOpacity>
-                        </View>
+                        keyboardType={kb}
+                        maxLength={max}
+                        value={(values as any)[key]}
+                        onChangeText={handleChange(key)}
+                        onBlur={handleBlur(key)}
+                      />
+                      {show ? <Text style={styles.errorText}>{err}</Text> : null}
                     </View>
-                    
-                )}
-            </Formik>
+                  )
+                })}
+              </View>
+            </ScrollView>
 
-
-
-        </View>
+            <TouchableOpacity style={styles.AboutSubmitBtn} onPress={() => handleSubmit()}>
+              <Text style={styles.AboutSubmitText}>Continue</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </Formik>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-
-   container:{
-    flex:1,
+  container: {
+    flex: 1,
     backgroundColor: '#08151C',
-    // justifyContent: 'center',
     paddingHorizontal: 24,
-    paddingTop:80,    
-    paddingBottom:130,
-},
-
-AboutContainer:{
-    justifyContent:'space-between',
-    height:'100%'
-},
-
-    glass:{
-        borderRadius: 20,  
-        padding:24,
-        backgroundColor: 'rgba(255,255,255,0.09)',
-        borderWidth:1,
-        borderColor:   'rgba(255,255,255,0.16)'
-    },
-
-        heading:{
-        color:'white',
-        fontSize:28,
-        fontWeight: 'bold'
-    },
-
-    subHeading:{
-        color:'white',
-        marginVertical:12,
-        fontSize:14,
-        fontWeight: "300"
-    },
-  
-  inputText:{
+    paddingTop: 50,
+    paddingBottom: 28,
+  },
+  glass: {
+    borderRadius: 20,
+    padding: 24,
+    backgroundColor: 'rgba(255,255,255,0.09)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+  },
+  heading: { color: 'white', fontSize: 28, fontWeight: 'bold' },
+  subHeading: { color: 'white', marginVertical: 12, fontSize: 14, fontWeight: '300' },
+  inputText: {
     color: '#EAF6F3',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.16)',
     backgroundColor: 'rgba(255,255,255,0.16)',
     marginBottom: 12,
-    borderRadius:10,
-    marginTop: 0,
+    borderRadius: 10,
     paddingVertical: 12,
-    
-    paddingHorizontal:12,
+    paddingHorizontal: 12,
   },
-
-  inputLabel:{
-    color: '#EAF6F3',
-    paddingBottom:0 ,
-    fontSize: 14,
-    fontWeight:'500',
-    marginBottom:6,
-    marginTop:0,
-  },
-
-  AboutSubmitBtn:{
-    backgroundColor:'white',
-    color: 'black',
-    borderRadius:15, 
-},
-
-AboutSubmitText:{
-  color:'black',
-    textAlign:'center',
-        padding: 12,
-},
-
+  inputError: { borderColor: '#FCA5A5', marginBottom: 4 },
+  errorText: { color: '#FCA5A5', fontSize: 12, marginBottom: 10 },
+  inputLabel: { color: '#EAF6F3', paddingBottom: 0, fontSize: 14, fontWeight: '500', marginBottom: 6, marginTop: 0 },
+  AboutSubmitBtn: { backgroundColor: 'white', borderRadius: 15, marginTop: 16 },
+  AboutSubmitText: { color: 'black', textAlign: 'center', padding: 14, fontWeight: '500' },
 })

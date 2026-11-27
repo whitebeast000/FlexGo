@@ -5,7 +5,7 @@ import Background from './background'
 export default function PushupVariations({navigation}: any) {
   return (
     <View style={styles.container}>
-         <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
+         <StatusBar barStyle="light-content" />
     
             <Background/>   
         <View>
