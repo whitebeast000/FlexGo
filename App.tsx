@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
@@ -27,14 +27,8 @@ const Tab = createBottomTabNavigator();
 
 const BASE_COLOR = '#08151C';
 
-const theme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: BASE_COLOR,
-    card: BASE_COLOR,
-  },
-};
+const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: '#04100F' } };
+
 
 function Tabs() {
   return (

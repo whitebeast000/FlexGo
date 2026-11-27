@@ -1,4 +1,6 @@
 {
   "name": "FlexGo",
-  "displayName": "FlexGo"
+  "displayName": "FlexGo",
+  "backgroundColor": "#04100F",
+  "userInterfaceStyle": "dark"
 }

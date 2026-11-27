@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#08151C',
     paddingHorizontal: 24,
     paddingTop: 50,
-    paddingBottom: 28,
+    paddingBottom: 34,
   },
   glass: {
     borderRadius: 20,
